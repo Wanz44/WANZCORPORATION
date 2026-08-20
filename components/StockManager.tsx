@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { db, auth } from '../firebase';
-import { collection, doc, setDoc, getDoc, updateDoc, onSnapshot, query, Timestamp } from 'firebase/firestore';
+// Firebase supprimé - données simulées pour démonstration
+
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { motion, AnimatePresence } from 'motion/react';
 import { QrCode, Package, Plus, Minus, Search, Trash2, Save, AlertCircle, RefreshCw } from 'lucide-react';

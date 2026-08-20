@@ -12,9 +12,7 @@ import ChatSystem from './components/ChatSystem';
 import VideoFeed from './components/VideoFeed';
 import Marketplace from './components/Marketplace';
 import ProfileView from './components/ProfileView';
-import { auth, db } from './firebase';
-import { onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import CustomCursor from './components/CustomCursor';
 
 // UI Components
 import Navbar from './components/ui/Navbar';
@@ -67,23 +65,18 @@ const App: React.FC = () => {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  // Authentication simulée pour démonstration - à remplacer par un système backend réel
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const docRef = doc(db, 'users', user.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setUserProfile(docSnap.data());
-          setViewMode('feed');
-        } else {
-          setShowOnboarding(true);
-        }
-      } else {
-        setUserProfile(null);
-        setViewMode('landing');
-      }
-    });
-    return () => unsubscribe();
+    // Simulation d'un utilisateur connecté pour la démo
+    const demoUser = {
+      uid: 'demo-user-123',
+      name: 'Utilisateur Démo',
+      email: 'demo@wanzcorp.com',
+      tags: ['entrepreneur', 'tech'],
+      avatar: null
+    };
+    setUserProfile(demoUser);
+    setViewMode('feed');
   }, []);
 
   const filteredServices = useMemo(() => {
@@ -105,25 +98,16 @@ const App: React.FC = () => {
   };
 
   const handleUpdateProfile = async (updated: any) => {
-    try {
-      if (auth.currentUser) {
-        await setDoc(doc(db, 'users', auth.currentUser.uid), updated);
-        setUserProfile(updated);
-      }
-    } catch (error) {
-      console.error("Error updating profile:", error);
-    }
+    // Simulation de la mise à jour du profil - à remplacer par un appel API réel
+    console.log("Mise à jour du profil:", updated);
+    setUserProfile(updated);
   };
 
-  const handleLogout = async () => {
-    try {
-      await auth.signOut();
-      setUserProfile(null);
-      setViewMode('landing');
-      setIsSidebarOpen(false);
-    } catch (error) {
-      console.error("Error logging out:", error);
-    }
+  const handleLogout = () => {
+    // Simulation de déconnexion - à remplacer par un système d'authentification réel
+    setUserProfile(null);
+    setViewMode('landing');
+    setIsSidebarOpen(false);
   };
 
   const handleOrderConfirm = (plan: PricingPlan) => {
@@ -141,7 +125,8 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen selection:bg-brand-accent selection:text-brand-dark">
+    <div className="min-h-screen selection:bg-brand-accent selection:text-brand-dark hero-gradient">
+      <CustomCursor />
       <Navbar 
         userProfile={userProfile} 
         onOnboardingTrigger={() => setShowOnboarding(true)} 
@@ -179,49 +164,134 @@ const App: React.FC = () => {
         />
       )}
 
-      {/* Hero Section */}
+      {/* Hero Section - Scale.com Style */}
       {viewMode === 'landing' && (
-        <section id="home" className="relative pt-48 pb-20 overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-full -z-10">
-            <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-brand-accent/20 blur-[150px] rounded-full animate-pulse-slow"></div>
-            <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-brand-purple/20 blur-[150px] rounded-full animate-pulse-slow delay-1000"></div>
-          </div>
-          <div className="max-w-7xl mx-auto px-4 text-center animate-reveal-up">
-            <div className="flex justify-center mb-12">
-              <Logo size={120} className="rounded-[2.5rem] shadow-2xl shadow-brand-accent/20" />
-            </div>
-            <div className="inline-block px-4 py-1.5 mb-8 rounded-full glass border border-white/20 text-brand-accent text-xs font-bold tracking-widest uppercase animate-fade-in">
-              L'excellence Digitale par WANZCORP
-            </div>
-            <h1 className="text-6xl md:text-9xl font-black mb-8 tracking-tighter text-white leading-[0.9] perspective-1000">
-              Créez le Futur <br />
-              <span className="gradient-text">Sans Limite</span>
-            </h1>
-            <p className="max-w-2xl mx-auto text-gray-400 text-lg md:text-xl mb-12 leading-relaxed opacity-0 animate-fade-in [animation-delay:400ms] [animation-fill-mode:forwards]">
-              WANZCORP fusionne l'ingénierie logicielle de pointe et l'automatisation avancée pour propulser vos ambitions vers de nouveaux sommets.
-            </p>
-            <div className="flex flex-wrap justify-center gap-6 opacity-0 animate-reveal-up [animation-delay:600ms] [animation-fill-mode:forwards]">
+        <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden hero-gradient">
+          {/* Animated Background Grid */}
+          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:60px_60px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_100%)]"></div>
+          
+          {/* Subtle Gradient Orbs */}
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-accent/10 blur-[120px] rounded-full animate-pulse-glow"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-brand-purple/10 blur-[120px] rounded-full animate-pulse-glow delay-1000"></div>
+          
+          <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
+            {/* Badge */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              className="inline-flex items-center gap-2 px-4 py-2 mb-12 rounded-full glass border border-white/10"
+            >
+              <span className="w-2 h-2 bg-brand-accent rounded-full animate-pulse"></span>
+              <span className="text-xs font-medium text-gray-300 uppercase tracking-widest">WANZCORP Intelligent Platform</span>
+            </motion.div>
+            
+            {/* Main Headline */}
+            <motion.h1 
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="text-5xl md:text-7xl lg:text-8xl font-bold mb-8 tracking-tight leading-[1.1]"
+            >
+              <span className="text-white">Scale your AI</span>
+              <br />
+              <span className="gradient-text">development faster</span>
+            </motion.h1>
+            
+            {/* Subheadline */}
+            <motion.p 
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              className="max-w-3xl mx-auto text-lg md:text-xl text-gray-400 mb-12 leading-relaxed"
+            >
+              WANZCORP provides the infrastructure and tools for building, testing, and deploying intelligent applications at scale. From data labeling to model evaluation, we accelerate your AI journey.
+            </motion.p>
+            
+            {/* CTA Buttons */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-wrap justify-center gap-4"
+            >
               <button 
                 onClick={() => setShowOnboarding(true)}
-                className="group px-10 py-5 bg-brand-accent text-brand-dark font-black rounded-2xl hover:bg-white transition-all transform hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(0,210,255,0.4)] active:scale-95"
+                className="group px-8 py-4 bg-white text-brand-dark font-semibold rounded-full hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer"
               >
-                <i className="fas fa-user-plus mr-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"></i> Créer mon compte intelligent
+                Get Started
+                <i className="fas fa-arrow-right ml-2 transition-transform group-hover:translate-x-1"></i>
               </button>
-              <a href="#contact" className="group px-10 py-5 bg-white/5 border border-white/10 text-white font-black rounded-2xl hover:bg-white/10 transition-all transform hover:-translate-y-2 active:scale-95">
-                <i className="fas fa-rocket mr-2 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"></i> Démarrer un projet
+              <a 
+                href="#contact" 
+                className="group px-8 py-4 glass border border-white/10 text-white font-semibold rounded-full hover:bg-white/10 transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer"
+              >
+                Contact Sales
               </a>
-            </div>
+            </motion.div>
             
-            <div className="mt-24 relative max-w-5xl mx-auto opacity-0 animate-reveal-up [animation-delay:800ms] [animation-fill-mode:forwards]">
-               <div className="glass rounded-[3rem] p-3 border border-white/10 shadow-2xl transform hover:rotate-0 transition-transform duration-1000 ease-expo-out rotate-2">
-                  <img src="https://picsum.photos/1200/600?grayscale" alt="Dashboard" className="rounded-[2.5rem] opacity-40 grayscale hover:grayscale-0 transition-all duration-1000" />
-               </div>
-               <div className="absolute -bottom-12 -left-12 w-56 h-56 glass rounded-[2.5rem] p-8 border border-white/10 hidden md:flex flex-col justify-center animate-float shadow-2xl">
-                  <i className="fas fa-terminal text-brand-accent text-5xl mb-4"></i>
-                  <div className="text-sm font-extrabold text-white">Ingénierie Pure</div>
-                  <div className="text-[10px] text-gray-500 uppercase tracking-widest mt-1">Standard WANZCORP</div>
-               </div>
-            </div>
+            {/* Dashboard Preview */}
+            <motion.div 
+              initial={{ opacity: 0, y: 60, rotateX: 10 }}
+              animate={{ opacity: 1, y: 0, rotateX: 0 }}
+              transition={{ duration: 1.2, delay: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-20 relative max-w-5xl mx-auto"
+            >
+              <div className="glass rounded-3xl p-2 border border-white/10 shadow-2xl shadow-brand-accent/5">
+                <img 
+                  src="https://picsum.photos/1200/600?grayscale" 
+                  alt="Dashboard Preview" 
+                  className="rounded-2xl opacity-60 grayscale hover:grayscale-0 transition-all duration-1000"
+                />
+              </div>
+              
+              {/* Floating Cards */}
+              <motion.div 
+                initial={{ opacity: 0, x: -100 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 1, delay: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute -bottom-8 -left-8 md:-left-16 w-48 md:w-56 glass rounded-2xl p-6 border border-white/10 shadow-2xl animate-float hidden md:block"
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-brand-accent/20 rounded-xl flex items-center justify-center">
+                    <i className="fas fa-bolt text-brand-accent"></i>
+                  </div>
+                  <div>
+                    <div className="text-sm font-semibold text-white">Fast Processing</div>
+                    <div className="text-xs text-gray-500">Real-time results</div>
+                  </div>
+                </div>
+                <div className="h-1 bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-full w-3/4 bg-brand-accent rounded-full"></div>
+                </div>
+              </motion.div>
+              
+              <motion.div 
+                initial={{ opacity: 0, x: 100 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 1, delay: 1.4, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute -top-8 -right-8 md:-right-16 w-48 md:w-56 glass rounded-2xl p-6 border border-white/10 shadow-2xl animate-float hidden md:block"
+                style={{ animationDelay: '0.5s' }}
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-brand-purple/20 rounded-xl flex items-center justify-center">
+                    <i className="fas fa-shield-check text-brand-purple"></i>
+                  </div>
+                  <div>
+                    <div className="text-sm font-semibold text-white">Secure & Reliable</div>
+                    <div className="text-xs text-gray-500">Enterprise-grade</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="flex -space-x-2">
+                    {[1, 2, 3].map(i => (
+                      <div key={i} className="w-6 h-6 rounded-full bg-gradient-to-br from-brand-accent to-brand-purple border-2 border-brand-dark"></div>
+                    ))}
+                  </div>
+                  <span className="text-xs text-gray-400">Trusted by 500+</span>
+                </div>
+              </motion.div>
+            </motion.div>
           </div>
         </section>
       )}
