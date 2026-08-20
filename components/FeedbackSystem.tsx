@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
-import { db, auth } from '../firebase';
-import { collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from 'firebase/firestore';
-import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+// Firebase supprimé - données simulées pour démonstration
+
+
 import { motion, AnimatePresence } from 'motion/react';
 
 interface Feedback {

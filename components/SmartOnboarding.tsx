@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { GoogleGenAI } from "@google/genai";
 import { 
   User, 
   MapPin, 
@@ -21,14 +20,6 @@ import {
   Lock,
   ArrowLeft
 } from 'lucide-react';
-import { auth, db } from '../firebase';
-import { 
-  signInWithPopup, 
-  GoogleAuthProvider, 
-  createUserWithEmailAndPassword, 
-  signInWithEmailAndPassword 
-} from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
 import Logo from './Logo';
 
 interface UserProfile {
@@ -177,52 +168,52 @@ const SmartOnboarding: React.FC<SmartOnboardingProps> = ({ onComplete }) => {
     }
   };
 
-  const handleFinalize = async () => {
+  const handleFinalize = () => {
     setIsProcessing(true);
-    try {
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-      const model = "gemini-3.1-pro-preview";
-
-      // Final AI Analysis to generate tags
-      const analysisResult = await ai.models.generateContent({
-        model,
-        contents: `Analyse ce profil utilisateur et génère 5 tags intelligents (hashtags) pour personnaliser son expérience : Nom: ${profile.name}, Profession: ${profile.profession}, Intérêts: ${profile.interests?.join(', ')}, Objectifs: ${profile.objectives?.join(', ')}. Réponds uniquement par les tags séparés par des virgules.`,
-      });
-
-      const tags = analysisResult.text.split(',').map(t => t.trim());
-      const finalProfile = { ...profile, tags } as UserProfile;
+    // Génération de tags basée sur le profil - simulation sans API externe
+    const getTagsForProfile = () => {
+      const tags: string[] = [];
       
-      // Save to Firestore
-      if (finalProfile.uid) {
-        await setDoc(doc(db, 'users', finalProfile.uid), finalProfile);
+      // Tags basés sur la profession
+      if (profile.profession.toLowerCase().includes('dev') || profile.profession.toLowerCase().includes('tech')) {
+        tags.push('#Tech', '#Innovation');
+      } else if (profile.profession.toLowerCase().includes('entrepreneur') || profile.profession.toLowerCase().includes('business')) {
+        tags.push('#Business', '#Leadership');
+      } else {
+        tags.push('#Pro', '#Excellence');
       }
-
-      setProfile(finalProfile);
-      setStep(7);
       
-      setTimeout(() => {
-        onComplete(finalProfile);
-      }, 3000);
-    } catch (e: any) {
-      console.error("AI Analysis Error:", e);
-      // Fallback tags if AI fails (e.g. quota exceeded)
-      const fallbackTags = ['#Innovation', '#Kinshasa', '#Tech', '#Pro', '#Social'];
-      const finalProfile = { ...profile, tags: fallbackTags } as UserProfile;
-      
-      // Save to Firestore even if AI fails
-      if (finalProfile.uid) {
-        await setDoc(doc(db, 'users', finalProfile.uid), finalProfile);
+      // Tags basés sur les intérêts
+      if (profile.interests && profile.interests.length > 0) {
+        if (profile.interests.includes('Tech')) tags.push('#Digital');
+        if (profile.interests.includes('Sport') || profile.interests.includes('Fitness')) tags.push('#Wellness');
+        if (profile.interests.includes('Art') || profile.interests.includes('Musique')) tags.push('#Culture');
       }
-
-      setProfile(finalProfile);
-      setStep(7);
       
-      setTimeout(() => {
-        onComplete(finalProfile);
-      }, 3000);
-    } finally {
-      setIsProcessing(false);
-    }
+      // Tags basés sur les objectifs
+      if (profile.objectives && profile.objectives.length > 0) {
+        if (profile.objectives.includes('Trouver un emploi')) tags.push('#Career');
+        if (profile.objectives.includes('Réseautage Pro')) tags.push('#Networking');
+      }
+      
+      // Ajouter tag géographique par défaut
+      tags.push('#Kinshasa');
+      
+      return tags.slice(0, 5);
+    };
+
+    const tags = getTagsForProfile();
+    const finalProfile = { ...profile, tags };
+    
+    // Simulation de sauvegarde - à remplacer par appel API réel
+    console.log("Profil enregistré:", finalProfile);
+
+    setProfile(finalProfile);
+    setStep(7);
+    
+    setTimeout(() => {
+      onComplete(finalProfile);
+    }, 2000);
   };
 
   const commonInterests = [

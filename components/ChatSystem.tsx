@@ -1,19 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Send, Search, Phone, Video, MoreVertical, Smile, MessageCircle } from 'lucide-react';
-import { db, auth, handleFirestoreError, OperationType } from '../firebase';
-import { 
-  collection, 
-  query, 
-  orderBy, 
-  onSnapshot, 
-  addDoc, 
-  serverTimestamp, 
-  doc, 
-  setDoc,
-  getDoc,
-  Timestamp
-} from 'firebase/firestore';
 
 interface Message {
   id: string;
@@ -39,41 +26,16 @@ interface ChatSystemProps {
 const ChatSystem: React.FC<ChatSystemProps> = ({ isOpen, onClose, userProfile }) => {
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [messageText, setMessageText] = useState('');
-  const [messages, setMessages] = useState<Message[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   
-  const contacts: Contact[] = [
-    { id: 'contact_1', name: 'Marc L.', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Marc', status: 'online', lastMessage: 'On se voit demain ?' },
-    { id: 'contact_2', name: 'Sarah B.', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah', status: 'offline', lastMessage: 'Merci pour le lien !' },
-    { id: 'contact_3', name: 'Patrick J.', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Patrick', status: 'online', lastMessage: 'Le projet avance bien.' },
+  // Simulation de messages statiques pour démonstration
+  const demoMessages: Message[] = [
+    { id: '1', text: 'Bonjour! Comment puis-je vous aider?', senderId: 'contact_1', createdAt: new Date() },
+    { id: '2', text: 'Je suis intéressé par vos services.', senderId: 'user', createdAt: new Date() },
+    { id: '3', text: 'Excellent! WANZCORP est là pour vous accompagner.', senderId: 'contact_1', createdAt: new Date() }
   ];
 
-  // Get a deterministic conversation ID for two users
-  const getConversationId = (uid1: string, uid2: string) => {
-    return [uid1, uid2].sort().join('_');
-  };
-
-  useEffect(() => {
-    if (!selectedContact || !auth.currentUser) return;
-
-    const convId = getConversationId(auth.currentUser.uid, selectedContact.id);
-    const q = query(
-      collection(db, 'conversations', convId, 'messages'),
-      orderBy('createdAt', 'asc')
-    );
-
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const msgs: Message[] = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      } as Message));
-      setMessages(msgs);
-    }, (error) => {
-      handleFirestoreError(error, OperationType.GET, `conversations/${convId}/messages`);
-    });
-
-    return () => unsubscribe();
-  }, [selectedContact]);
+  const [messages, setMessages] = useState<Message[]>(demoMessages);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -81,46 +43,35 @@ const ChatSystem: React.FC<ChatSystemProps> = ({ isOpen, onClose, userProfile })
     }
   }, [messages]);
 
-  const handleSendMessage = async () => {
-    if (!messageText.trim() || !selectedContact || !auth.currentUser) return;
+  const handleSendMessage = () => {
+    if (!messageText.trim() || !selectedContact) return;
 
-    const convId = getConversationId(auth.currentUser.uid, selectedContact.id);
-    const messageData = {
-      conversationId: convId,
-      senderId: auth.currentUser.uid,
+    // Simulation d'envoi de message - à remplacer par un appel API réel
+    const newMessage: Message = {
+      id: Date.now().toString(),
       text: messageText,
-      createdAt: serverTimestamp()
+      senderId: 'user',
+      createdAt: new Date()
     };
 
-    try {
-      // Ensure conversation document exists
-      const convRef = doc(db, 'conversations', convId);
-      const convSnap = await getDoc(convRef);
-      if (!convSnap.exists()) {
-        await setDoc(convRef, {
-          participants: [auth.currentUser.uid, selectedContact.id],
-          updatedAt: serverTimestamp(),
-          lastMessage: messageText,
-          lastMessageAt: serverTimestamp()
-        });
-      } else {
-        await setDoc(convRef, {
-          updatedAt: serverTimestamp(),
-          lastMessage: messageText,
-          lastMessageAt: serverTimestamp()
-        }, { merge: true });
-      }
+    setMessages([...messages, newMessage]);
+    setMessageText('');
 
-      await addDoc(collection(db, 'conversations', convId, 'messages'), messageData);
-      setMessageText('');
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `conversations/${convId}/messages`);
-    }
+    // Simulation d'une réponse automatique
+    setTimeout(() => {
+      const responseMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        text: 'Merci pour votre message. Notre équipe WANZCORP vous répondra bientôt.',
+        senderId: selectedContact.id,
+        createdAt: new Date()
+      };
+      setMessages(prev => [...prev, responseMessage]);
+    }, 1000);
   };
 
   const formatTime = (timestamp: any) => {
     if (!timestamp) return '';
-    const date = timestamp instanceof Timestamp ? timestamp.toDate() : new Date(timestamp);
+    const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 

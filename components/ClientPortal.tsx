@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { db, auth } from '../firebase';
-import { collection, addDoc, query, where, onSnapshot, updateDoc, doc, deleteDoc, Timestamp, getDocs } from 'firebase/firestore';
+// Firebase supprimé - données simulées pour démonstration
+
 import { motion, AnimatePresence } from 'motion/react';
 import { Folder, File, Plus, Trash2, CheckCircle, Clock, Share2, User, Mail, ExternalLink, ArrowRight } from 'lucide-react';
 
